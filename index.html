@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Abonelik ve fatura ödemelerini takip et, vadeleri takvimde gör.">
+  <title>Günü Gelince</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">İçeriğe geç</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a href="#takvim" class="brand" aria-label="Günü Gelince, ödeme takvimi">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Günü Gelince</span>
+      </a>
+      <nav aria-label="Ana menü">
+        <a href="#takvim" data-route="takvim">Takvim</a>
+        <a href="#abonelik-takibi" data-route="abonelik-takibi">Abonelikler</a>
+        <a href="#abonelikler" data-route="abonelikler">Kayıtlar</a>
+        <a href="#gecmis" data-route="gecmis">Geçmiş</a>
+      </nav>
+      <button type="button" class="subtle data-button" data-action="tools" aria-label="Veri ve yedekleme">Veri ve yedekleme</button>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+    <div id="mode"></div>
+    <div id="view"></div>
+    <noscript>Günü Gelince için JavaScript’i etkinleştirin.</noscript>
+  </main>
+  <footer class="footer"><span>Günü Gelince</span><span>Kayıtlar bu tarayıcıda saklanır.</span></footer>
+
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <div class="dialog-head"><h2 id="edit-title"></h2><button type="button" class="close" data-action="close" aria-label="Kapat">×</button></div>
+      <fieldset class="kind-picker">
+        <legend>Kayıt türü</legend>
+        <label><input type="radio" name="kind" value="payment">Ödeme</label>
+        <label><input type="radio" name="kind" value="subscription">Abonelik</label>
+        <label><input type="radio" name="kind" value="card">Kredi kartı</label>
+      </fieldset>
+      <label><span id="record-name-label">Ad</span><input name="name" required maxlength="70" placeholder="Örn. Ev interneti" autofocus></label>
+      <div class="fields">
+        <label><span id="start-label">İlk takip tarihi</span><input name="start" type="date" min="2000-01-01" max="2100-12-31" required></label>
+        <label><span id="amount-label">Tutar (TL)</span><input name="amount" required inputmode="decimal" placeholder="249,90" maxlength="10"></label>
+      </div>
+      <div class="fields">
+        <label id="period-field">Ödeme sıklığı<select name="period" required></select></label>
+        <label id="statement-field" hidden>Hesap kesim tarihi <span class="muted">(isteğe bağlı)</span><input name="statement" type="date" min="2000-01-01" max="2100-12-31"></label>
+        <label id="category-field">Kategori<select name="category" required></select></label>
+      </div>
+      <details class="record-details"><summary>Not ekle</summary><label>Not<textarea name="note" rows="2" maxlength="280"></textarea></label></details>
+      <label class="check-label" id="reminder-field" hidden><input type="checkbox" name="reminder" checked> Vade günü hatırlat</label>
+      <p id="edit-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-action="close">Vazgeç</button><button class="button" type="submit">Kaydet</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="snooze" aria-labelledby="snooze-title">
+    <div class="dialog-head"><h2 id="snooze-title">Hatırlatmayı ertele</h2><button type="button" class="close" data-action="close" aria-label="Kapat">×</button></div>
+    <p id="snooze-name"></p>
+    <div class="dialog-actions">
+      <button class="button secondary" data-action="snooze-hour">1 saat</button>
+      <button class="button" data-action="snooze-tomorrow">Yarın 09.00</button>
+    </div>
+  </dialog>
+
+  <dialog id="tools" aria-labelledby="tools-title">
+    <div class="dialog-head"><h2 id="tools-title">Veri ve yedekleme</h2><button type="button" class="close" data-action="close" aria-label="Kapat">×</button></div>
+    <div class="tool-row" id="notification-settings" hidden><div><strong>Android hatırlatmaları</strong><p>Vade ve hesap kesim gününde 09.00 civarında bildirim al.</p></div><button class="button secondary" data-action="notifications">Bildirim ayarları</button></div>
+    <div class="tool-row"><div><strong>Takvime aktar</strong><p>Önümüzdeki 12 ayın bekleyen vadeleri ve hesap kesimleri. Her tarih için bir gün önce hatırlatma eklenir.</p></div><button class="button secondary" data-action="export-calendar">ICS indir</button></div>
+    <div class="tool-row"><div><strong>Yedek oluştur</strong><p>Aboneliklerini ve ödeme geçmişini bir JSON dosyasına kaydet.</p></div><button class="button secondary" data-action="export-backup">Yedeği indir</button></div>
+    <div class="tool-row"><div><strong>Yedekten yükle</strong><p>Mevcut defterin seçtiğin yedekle değiştirilir.</p></div><button class="button secondary" data-action="import-backup">Dosya seç</button></div>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+    <p id="tools-error" class="form-error" role="alert"></p>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <div class="dialog-head"><h2 id="confirm-title"></h2><button type="button" class="close" data-action="close" aria-label="Kapat">×</button></div>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions"><button class="button secondary" data-action="close" autofocus>Vazgeç</button><button class="button" id="confirm-button">Onayla</button></div>
+  </dialog>
+
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

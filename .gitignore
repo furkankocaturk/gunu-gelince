@@ -1,0 +1,8 @@
+dist/
+node_modules/
+*.zip
+android/.gradle/
+android/**/build/
+android/local.properties
+*.apk
+*.idsig
